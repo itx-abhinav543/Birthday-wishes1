@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Happy Birthday with Slow Falling Heart Matrix</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Great+Vibes&family=Satisfy&family=Caveat:wght@700&family=Amatic+SC:wght@700&family=Righteous&family=Fredoka+One&display=swap');
+
+  body, html {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background-color: black;
+    color: #FF1493;
+    font-family: 'Arial', sans-serif;
+  }
+
+  .container {
+    position: relative;
+    height: 100vh; width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* MATRIX HEART BACKGROUND */
+  #matrix {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: black;
+    color: #FF69B4;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 3px;
+    user-select: none;
+    z-index: 10;
+  }
+
+  /* SLIDES – FULLSCREEN CENTERED */
+  .slide {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    background-size: contain; /* ensures full image visible */
+    background-position: center center; /* centers image */
+    background-repeat: no-repeat;
+    background-color: black; /* fills empty space */
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 1.5s ease-in-out;
+    z-index: 20;
+    pointer-events: none;
+    padding-top: 120px;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .slide h1 {
+    font-size: 3em;
+    color: #FFDF00;
+    text-shadow: 2px 2px 4px black;
+  }
+  .slide p {
+    font-size: 1.5em;
+    color: white;
+    text-shadow: 2px 2px 4px black;
+  }
+
+  /* DIFFERENT FONTS */
+  #slide1 h1 { font-family: 'Dancing Script', cursive; }
+  #slide2 h1 { font-family: 'Pacifico', cursive; }
+  #slide3 h1 { font-family: 'Great Vibes', cursive; }
+  #slide4 h1 { font-family: 'Satisfy', cursive; }
+  #slide5 h1 { font-family: 'Caveat', cursive; }
+  #slide6 h1 { font-family: 'Amatic SC', cursive; }
+  #slide7 h1 { font-family: 'Righteous', cursive; }
+  #slide8 h1 { font-family: 'Fredoka One', cursive; }
+
+  #congrats h1 {
+    font-family: 'Pacifico', cursive; 
+    color: #FFDF00; 
+    text-shadow: 0 0 10px #FFD700;
+  }
+
+  /* LOCAL UPLOADED IMAGE PATHS */
+  #slide1 { background-image: url('https://ibb.co/39mHnbhY'); }
+  #slide2 { background-image: url('https://ibb.co/MyKHJ54z'); }
+  #slide3 { background-image: url('https://ibb.co/dw8dbjNm'); }
+  #slide4 { background-image: url('https://ibb.co/MDMhv3Y1'); }
+  #slide5 { background-image: url('https://ibb.co/QzryBgx'); }
+  #slide6 { background-image: url('https://ibb.co/cXg9HHLd'); }
+  #slide7 { background-image: url('https://ibb.co/HTm9XJmj'); }
+  #slide8 { background-image: url('https://ibb.co/nMDjDTBx'); }
+  #congrats { background-image: url('https://ibb.co/hzJzCPy'); }
+
+  .gift {
+    position: absolute;
+    bottom: 50px;
+    font-size: 5em;
+    color: #FFD700;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    z-index: 30;
+    opacity: 0;
+    transform: scale(0);
+  }
+  .gift.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .gift:hover {
+    transform: scale(1.3);
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <canvas id="matrix"></canvas>
+
+  <div class="slide" id="slide1">
+    <h1>Happy Birthday, My Bacha!</h1>
+    <p>May your day be filled with endless joy and love.</p>
+  </div>
+
+  <div class="slide" id="slide2">
+    <h1>Wishing You the Best!</h1>
+    <p>For your joyful movements and lovely gratitude.</p>
+  </div>
+
+  <div class="slide" id="slide3">
+    <h1>You Deserve the World!</h1>
+    <p>On your special day, know how much you mean to me.</p>
+  </div>
+
+  <div class="slide" id="slide4">
+    <h1>Cheers to Another Year!</h1>
+    <p>May it bring you happiness beyond your dreams.</p>
+  </div>
+
+  <div class="slide" id="slide5">
+    <h1>You're One in a Million!</h1>
+    <p>Grateful to have you as my best friend, my happiness.</p>
+  </div>
+
+  <div class="slide" id="congrats">
+    <h1>Congratulations!</h1>
+    <p>Once again happy birthday my bacha ❤️</p>
+  </div>
+
+  <div class="gift" id="gift">🎁</div>
+</div>
+
+<script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+
+  const letters = '❤️';
+  let fontSize = 18;
+  let columns;
+  let drops = [];
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+    columns = Math.floor(width / fontSize);
+    drops = [];
+    for (let x = 0; x < columns; x++) {
+      drops[x] = Math.random() * -1000;
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = '#FF69B4';
+    ctx.font = fontSize + 'px monospace';
+
+    for (let i = 0; i < drops.length; i++) {
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+
+      ctx.fillText(letters, x, y);
+
+      if (y > height && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.3;
+    }
+  }
+
+  const slides = document.querySelectorAll('.slide');
+  const gift = document.getElementById('gift');
+  let currentSlide = 0;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === index);
+    });
+  }
+
+  function nextSlide() {
+    currentSlide++;
+    if (currentSlide < slides.length - 1) {
+      showSlide(currentSlide);
+    } else {
+      showSlide(currentSlide);
+      gift.classList.add('active');
+    }
+  }
+
+  gift.addEventListener('click', () => {
+    showSlide(slides.length - 1);
+    gift.style.display = 'none';
+  });
+
+  window.onload = () => {
+    resize();
+    let startTime = Date.now();
+
+    function animate() {
+      draw();
+      const elapsed = Date.now() - startTime;
+      if (elapsed < 6000) {
+        requestAnimationFrame(animate);
+      } else {
+        canvas.style.display = 'none';
+        showSlide(0);
+        let slideInterval = setInterval(() => {
+          if (currentSlide < slides.length - 2) nextSlide();
+          else {
+            clearInterval(slideInterval);
+            gift.classList.add('active');
+          }
+        }, 4000);
+      }
+    }
+
+    animate();
+  };
+
+  window.addEventListener('resize', resize);
+</script>
+
+</body>
+</html>
